@@ -1,0 +1,9 @@
+runtime: python312
+service: default
+entrypoint: gunicorn -b :$PORT -w 1 --threads 4 main:app
+automatic_scaling:
+  max_instances: 2
+handlers:
+- url: /.*
+  secure: always
+  script: auto

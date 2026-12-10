@@ -1,0 +1,11 @@
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#18342f;font:16px/1.55 system-ui,sans-serif}
+header{background:#123931;color:white}.bar,main{max-width:1180px;margin:auto;padding:20px 28px}.bar,.row,nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.bar{justify-content:space-between;font-size:14px}strong{font-size:21px;letter-spacing:-.8px}i{color:#d5f576;font-style:normal;font-size:26px}
+a{color:#d3e2db;text-decoration:none;padding:6px 0}.active,a:hover{color:#ddfa86;border-bottom:2px solid}
+main{padding-top:50px;padding-bottom:80px}h1{font:normal clamp(40px,5vw,66px)/1.05 Georgia,serif;letter-spacing:-2px;margin:12px 0 22px}
+h2,h3{line-height:1.23;letter-spacing:-.5px;margin:10px 0}main>h2{margin-top:36px}small,b,summary{color:#136854;font-weight:650}small{letter-spacing:1px;font-size:12px;text-transform:uppercase}
+p,em{color:#586d68}em{font-style:normal}.grid,.login{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr))}
+.panel{padding:24px;background:white;border:1px solid #dce3dc;border-radius:14px;margin:12px 0}.grid .panel{margin:0;display:flex;flex-direction:column}.grid article p{flex:1}.grow{flex:1;min-width:180px;overflow-wrap:anywhere}.date{background:#edf4dd;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
+input,select,button{font:inherit;padding:10px 13px;border:1px solid #cbd9d4;background:white;border-radius:8px;max-width:100%;color:inherit}
+button,summary{cursor:pointer}button{background:#12644e;color:white;border:none;font-weight:600;font-size:15px;align-self:end;white-space:nowrap}.light{background:#e7efe8;color:#165344}header button{margin-left:10px}button:hover{background:#daf488;color:#16382c}
+label{display:block;font-size:14px;font-weight:600}label input,label select{display:block;width:100%;margin-top:6px;font-weight:400}.login{align-items:center;gap:8%;margin:9vh auto;max-width:930px}.login label{margin:22px 0}.login button{width:100%}.login .panel{padding:36px}
+.scroll,pre{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:12px;border-bottom:1px solid #e5eae6}th,.success{background:#ecf5df}details{margin-top:24px}.error{background:#ffe7df;color:#922817}[role=alert]{padding:14px;border-radius:10px}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page }} · Campus Club</title><link rel="stylesheet" href="/static/style.css"></head>
+{% macro fields(id='') %}<input type="hidden" name="token" value="{{ session.token }}"><input type="hidden" name="id" value="{{ id }}">{% endmacro %}
+{% macro button(action,label,id='',style='') %}<form method="post" action="/action/{{ action }}">{{ fields(id) }}<button class="{{ style }}">{{ label }}</button></form>{% endmacro %}
+<body><header><div class="bar"><strong><i>✳</i> Campus Club</strong>
+{% if g.user %}<nav>{% for name in ['Clubs','Events','Management','Reports'] %}
+{% if name in ['Clubs','Events'] or g.admin or (name=='Management' and g.clubs) %}<a class="{{ 'active' if page==name }}" href="/{{ name|lower }}">{{ name }}</a>{% endif %}
+{% endfor %}</nav>
+<form action="/logout" method="post">{{ fields() }}{{ g.user.Name }} · {{ g.user.UserType|title }} <button class="light">Sign out</button></form>{% endif %}
+</div></header>
+<main>
+{% for category,msg in get_flashed_messages(with_categories=true) %}<p role="alert" class="{{ category }}">{{ msg }}</p>{% endfor %}
+{% if page=='Sign in' %}
+<section class="login"><div><small>STUDENT LIFE &nbsp; / &nbsp; GROUP 6</small><h1>Find your club.<br>Save your seat.</h1><p>Explore campus groups, reserve a spot at events and manage your club’s calendar.</p></div>
+<form class="panel" method="post">{{ fields() }}<h2>Sign in</h2>
+<label>University email<input required type="email" name="email" autocomplete="username"></label>
+<label>Password<input required type="password" name="password" autocomplete="current-password"></label><button>Sign in →</button></form></section>
+{% else %}
+<small>CAMPUS CLUB &nbsp; / &nbsp; GROUP 6</small><h1>{{ page }}</h1>
+{% if page=='Clubs' %}
+<p>{{ clubs|length }} active clubs · Membership counts come from the club summary view.</p>
+<section class="grid">{% for c in clubs %}<article class="panel"><small>{{ c.CategoryName }}</small><h2>{{ c.ClubName }}</h2>
+<p>{{ c.AdvisorName }}<br>{{ c.NumMembers }} member{{ 's' if c.NumMembers!=1 }}</p>
+{% if not g.admin %}{% if c.Role=='officer' %}<b>Club officer</b>{% elif c.Role %}{{ button('leave','Leave club',c.ClubID,'light') }}{% else %}{{ button('join','Join club',c.ClubID) }}{% endif %}{% endif %}
+</article>{% endfor %}</section>
+{% elif page=='Events' %}
+<p>Pacific time · Registration closes when the event begins.</p>
+{% for e in events %}<article class="panel row"><div class="date">{{ e.StartTime.strftime('%b %d') }}<br><small>{{ e.StartTime.year }}</small></div>
+<div class="grow"><small>{{ e.ClubName }}</small><h3>{{ e.Title }}</h3>{{ e.StartTime.strftime('%H:%M') }} – {{ e.EndTime.strftime('%H:%M') }} · {{ e.BuildingName }} {{ e.RoomNumber }}</div>
+<span>{{ e.seats }} / {{ e.Capacity }} seats</span>
+{% if e.Status!='scheduled' or e.StartTime<=g.now %}<em>{{ 'Cancelled' if e.Status=='cancelled' else 'Closed' }}</em>
+{% elif g.admin %}<b>Scheduled</b>{% elif e.signed %}{{ button('withdraw','Cancel RSVP',e.EventID,'light') }}
+{% else %}{{ button('rsvp','RSVP' if e.seats<e.Capacity else 'RSVP · Full',e.EventID) }}{% endif %}</article>{% endfor %}
+{% elif page=='Management' %}
+<form class="panel" method="post" action="/action/new"><input type="hidden" name="token" value="{{ session.token }}">
+<h2>Schedule an event</h2><div class="grid">
+<label>Club<select name="id">{% for c in g.clubs %}<option value="{{ c.ClubID }}">{{ c.ClubName }}</option>{% endfor %}</select></label>
+<label>Event title<input name="title" maxlength="150" required></label>
+<label>Room · capacity<select name="room">{% for r in rooms %}<option value="{{ r.BuildingID }}:{{ r.RoomNumber }}">{{ r.BuildingName }} {{ r.RoomNumber }} · {{ r.Capacity }}</option>{% endfor %}</select></label>
+<label>Starts · Pacific<input type="datetime-local" name="start" required></label>
+<label>Ends · Pacific<input type="datetime-local" name="end" required></label>
+<button>Create event</button></div></form>
+<h2>Upcoming events</h2>
+{% for e in events %}<article class="panel row"><div class="grow">{{ e.ClubName }}<br>{{ e.StartTime }}</div>
+<form class="row" method="post" action="/action/rename">{{ fields(e.EventID) }}<input name="title" value="{{ e.Title }}" aria-label="Event title" maxlength="150" required><button>Save title</button></form>
+{{ button('cancel','Cancel event',e.EventID,'light') }}</article>{% else %}<p>No upcoming events to edit.</p>{% endfor %}
+{% if g.admin %}<h2>Pending club applications</h2>
+{% for a in pending %}<form class="panel row" method="post" action="/action/approve">{{ fields(a.ApplicationID) }}
+<div class="grow"><h3>{{ a.ProposedName }}</h3>{{ a.SubmittedBy }}</div>
+<label>Category<select name="category">{% for c in categories %}<option value="{{ c.CategoryID }}">{{ c.CategoryName }}</option>{% endfor %}</select></label>
+<label>Advisor<select name="advisor">{% for a in advisors %}<option value="{{ a.AdvisorID }}">{{ a.Name }}</option>{% endfor %}</select></label>
+<button>Approve club</button></form>{% else %}<p>No pending applications.</p>{% endfor %}{% endif %}
+{% elif page=='Reports' %}
+<form class="row"><select aria-label="Report" name="q">{% for name in reports %}<option {{ 'selected' if selected==name }}>{{ name }}</option>{% endfor %}</select><button>Run report</button></form>
+<section class="panel scroll"><h2>{{ selected }} · {{ rows|length }} result{{ 's' if rows|length != 1 else '' }}</h2>
+{% if rows %}<table><thead><tr>{% for k in rows[0] %}<th>{{ k }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows %}<tr>{% for value in r.values() %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>{% else %}No matching records.{% endif %}
+<details><summary>View SQL</summary><pre>{{ reports[selected] }}</pre></details></section>
+{% endif %}{% endif %}
+</main></body></html>
